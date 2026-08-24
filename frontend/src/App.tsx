@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Activity, AlertTriangle, ArrowDownRight, ArrowUpRight, BarChart3, Check, ChevronDown, Crosshair, Database, Download, Info, Layers3, LocateFixed, MapPin, Minus, Plus, Search, ShieldCheck, SlidersHorizontal, Sparkles, Target, Trees, Waves, Wind } from 'lucide-react'
 import './App.css'
 import { demoAnalysis, locationPresets, rankings, scenarios, type DemoLocation, type InterventionId } from './data/mockData'
+import { analyzeLocation } from './data/api'
 
 function App() {
   const [selectedIntervention, setSelectedIntervention] = useState<InterventionId>('trees')
@@ -11,13 +12,15 @@ function App() {
   const [activeLocation, setActiveLocation] = useState<DemoLocation>(locationPresets[0])
   const scenario = scenarios[selectedIntervention]
 
-  const analyze = () => {
+  const analyze = async () => {
     setIsAnalyzing(true)
     const match = locationPresets.find((location) => location.name.toLowerCase().includes(query.trim().toLowerCase()) || query.trim().toLowerCase().includes(location.name.split(',')[0].toLowerCase()))
-    window.setTimeout(() => {
+    try {
+      await analyzeLocation(match ?? activeLocation)
       if (match) setActiveLocation(match)
+    } finally {
       setIsAnalyzing(false)
-    }, 700)
+    }
   }
 
   return (
